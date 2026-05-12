@@ -21,15 +21,15 @@ int habit_count = 0;
 
 // write habits into file, for option 1
 void save_habits() {
-    FILE *file = fopen("habits.dat", "wb");
+    FILE *file = fopen("habits.dat", "wb"); //declare pointer to file
 
-    if (file == NULL) {
+    if (file == NULL) { // if fail to open
         printf("Error: cannot save file!\n");
         return;
     }
 
-    fwrite(&habit_count, sizeof(int), 1, file);
-    fwrite(habits, sizeof(struct Habit), habit_count, file); // writes count,streaks, name
+    fwrite(&habit_count, sizeof(int), 1, file); // writes the total habit count,  if 2
+    fwrite(habits, sizeof(struct Habit), habit_count, file); // writes count,streaks, name of habit 1, habit 2 if habit ocunt is 2. 
 
     fclose(file);
     printf("Saved!\n");
@@ -39,7 +39,7 @@ void save_habits() {
 void load_habits() {
     FILE *file = fopen("habits.dat", "rb");
 
-    if (file == NULL) { //faiil to open file due to deletion or permission or path etc
+    if (file == NULL) { //faiil to open if first time run, nothing is in habits.dat
         printf("No save file found. Starting fresh!\n");
         return;
     }
@@ -50,8 +50,9 @@ void load_habits() {
     fclose(file);
     printf("Loaded %d habits!\n", habit_count);
 }
+// option 2 -------------------------------------------------
 
-// option 2
+
 void add_habit() {
     if (habit_count >= MAX_HABITS) {
         printf("Cannot add more than %d habits!\n", MAX_HABITS);
@@ -85,8 +86,8 @@ void show_habits() {
     printf("================================\n");
 
     for (int i = 0; i < habit_count; i++) {
-        char *fire  = (habits[i].streak > 0) ? " ***FIRE***" : "";
-        char *check = habits[i].done_today ? "[DONE]" : "[not done]";
+        char *fire  = (habits[i].streak > 0) ? " ***FIRE***" : ""; //fire for greater than 0 day
+        char *check = habits[i].done_today ? "[DONE]" : "[not done]";// ternary condition
 
         printf("%d. %s\n", i + 1, habits[i].name); //starts with 1, not 0. 1. drinking
         printf("   Streak     : %d days%s\n", habits[i].streak, fire); // %d is called from struct, value is modified by mark_done() and reset_today()
@@ -115,7 +116,7 @@ void mark_done() {
         return;
     }
 
-    int index = choice - 1; //computer starts with 0
+    int index = choice - 1; //if they choose habit no 2. then it's habit [1] in index. 
 
     if (habits[index].done_today == 1) {
         printf("You already completed this habit today!\n");
@@ -194,12 +195,12 @@ void reset_today() {
     }
 // skip the day without mark done. streak is reset to 0. 
     for (int i = 0; i < habit_count; i++) {
-        if (habits[i].done_today == 0 && habits[i].streak > 0) {
+        if (habits[i].done_today == 0 && habits[i].streak > 0) {// if today is not markdone and streak>0, streak reset
             printf("Streak for '%s' reset! Was %d days.\n",
                    habits[i].name, habits[i].streak);
-            habits[i].streak = 0;
+            habits[i].streak = 0; //streak resert
         }
-        habits[i].done_today = 0;
+        habits[i].done_today = 0;// new day means; done today=0 for every element
     }
 
     save_habits();

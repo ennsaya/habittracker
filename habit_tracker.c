@@ -1,62 +1,45 @@
-/*
-    HABIT TRACKER
-    Simple habit tracker for beginners
-    Compile: gcc habit_tracker.c -o habit_tracker
-    Run: habit_tracker.exe (Windows) or ./habit_tracker (Mac/Linux)
-*/
 
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
 
-// =====================
-// SETTINGS
-// =====================
-#define MAX_HABITS 10        // max number of habits
-#define NAME_SIZE  50        // habit name length
-
-// =====================
-// HABIT STRUCTURE
-// =====================
+#define MAX_HABITS 10        
+#define NAME_SIZE  50       
+// inside option 1: 
 struct Habit {
-    char name[NAME_SIZE];   // habit name
-    int streak;             // current streak (days in a row)
-    int best_streak;        // best streak ever
-    int done_today;         // done today? 1 = yes, 0 = no
-    int total_done;         // total times completed
+    char name[NAME_SIZE];   
+    int streak;             //continuous days
+    int best_streak;        
+    int done_today;         //if done, mark as done is not executed
+    int total_done;         //count regardless of streaks
 };
 
-// =====================
-// GLOBAL VARIABLES
-// =====================
-struct Habit habits[MAX_HABITS];  // array of habits
-int habit_count = 0;              // how many habits right now
+// 
+struct Habit habits[MAX_HABITS];  //each habits has atttribute of habit struct
+int habit_count = 0;              
 
-// =====================
-// FUNCTIONS
-// =====================
 
-// Save habits to file
+// write habits into file, for option 1
 void save_habits() {
-    FILE *file = fopen("habits.dat", "wb");
+    FILE *file = fopen("habits.dat", "wb"); //declare pointer to file
 
-    if (file == NULL) {
+    if (file == NULL) { // if fail to open
         printf("Error: cannot save file!\n");
         return;
     }
 
-    fwrite(&habit_count, sizeof(int), 1, file);
-    fwrite(habits, sizeof(struct Habit), habit_count, file);
+    fwrite(&habit_count, sizeof(int), 1, file); // writes the total habit count,  if 2
+    fwrite(habits, sizeof(struct Habit), habit_count, file); // writes count,streaks, name of habit 1, habit 2 if habit ocunt is 2. 
 
     fclose(file);
     printf("Saved!\n");
 }
 
-// Load habits from file
+// loads into the memory, after ram it's over so even if vscode over, it works for option 1
 void load_habits() {
     FILE *file = fopen("habits.dat", "rb");
 
-    if (file == NULL) {
+    if (file == NULL) { //faiil to open if first time run, nothing is in habits.dat
         printf("No save file found. Starting fresh!\n");
         return;
     }
@@ -67,8 +50,9 @@ void load_habits() {
     fclose(file);
     printf("Loaded %d habits!\n", habit_count);
 }
+// option 2 -------------------------------------------------
 
-// Add a new habit
+
 void add_habit() {
     if (habit_count >= MAX_HABITS) {
         printf("Cannot add more than %d habits!\n", MAX_HABITS);
@@ -76,9 +60,9 @@ void add_habit() {
     }
 
     printf("Enter habit name: ");
-    scanf(" %[^\n]", habits[habit_count].name);
+    scanf(" %[^\n]", habits[habit_count].name); //%s would stop at space but this doesnt. habits[0].name is "drinking"
 
-    habits[habit_count].streak      = 0;
+    habits[habit_count].streak      = 0; //habit[0]
     habits[habit_count].best_streak = 0;
     habits[habit_count].done_today  = 0;
     habits[habit_count].total_done  = 0;
@@ -89,7 +73,7 @@ void add_habit() {
     save_habits();
 }
 
-// Show all habits
+// otion 1
 void show_habits() {
     if (habit_count == 0) {
         printf("You have no habits yet! Add your first one.\n");
@@ -102,11 +86,11 @@ void show_habits() {
     printf("================================\n");
 
     for (int i = 0; i < habit_count; i++) {
-        char *fire  = (habits[i].streak > 0) ? " ***FIRE***" : "";
-        char *check = habits[i].done_today ? "[DONE]" : "[not done]";
+        char *fire  = (habits[i].streak > 0) ? " ***FIRE***" : ""; //fire for greater than 0 day
+        char *check = habits[i].done_today ? "[DONE]" : "[not done]";// ternary condition
 
-        printf("%d. %s\n", i + 1, habits[i].name);
-        printf("   Streak     : %d days%s\n", habits[i].streak, fire);
+        printf("%d. %s\n", i + 1, habits[i].name); //starts with 1, not 0. 1. drinking
+        printf("   Streak     : %d days%s\n", habits[i].streak, fire); // %d is called from struct, value is modified by mark_done() and reset_today()
         printf("   Best streak: %d days\n", habits[i].best_streak);
         printf("   Total done : %d times\n", habits[i].total_done);
         printf("   Today      : %s\n", check);
@@ -114,7 +98,7 @@ void show_habits() {
     }
 }
 
-// Mark habit as done
+// Mark habit as done/ OPTION 3
 void mark_done() {
     if (habit_count == 0) {
         printf("No habits!\n");
@@ -123,7 +107,7 @@ void mark_done() {
 
     show_habits();
 
-    printf("Enter habit number (1-%d): ", habit_count);
+    printf("Enter habit number (1-%d): ", habit_count); //choice
     int choice;
     scanf("%d", &choice);
 
@@ -132,7 +116,7 @@ void mark_done() {
         return;
     }
 
-    int index = choice - 1;
+    int index = choice - 1; //if they choose habit no 2. then it's habit [1] in index. 
 
     if (habits[index].done_today == 1) {
         printf("You already completed this habit today!\n");
@@ -143,7 +127,7 @@ void mark_done() {
     habits[index].streak++;
     habits[index].total_done++;
 
-    if (habits[index].streak > habits[index].best_streak) {
+    if (habits[index].streak > habits[index].best_streak) { //update best streak
         habits[index].best_streak = habits[index].streak;
     }
 
@@ -160,8 +144,46 @@ void mark_done() {
 
     save_habits();
 }
+// Undo mark done - option 6
+void unmark_done() {
+    if (habit_count == 0) {
+        printf("No habits!\n");
+        return;
+    }
 
-// Reset "done today" - call at start of each new day
+    show_habits();
+
+    printf("Enter habit number to undo (1-%d): ", habit_count);
+    int choice;
+    scanf("%d", &choice);
+
+    if (choice < 1 || choice > habit_count) {
+        printf("Wrong number!\n");
+        return;
+    }
+
+    int index = choice - 1;
+
+    if (habits[index].done_today == 0) {
+        printf("This habit was not marked done today!\n");
+        return;
+    }
+
+    habits[index].done_today = 0;
+    habits[index].streak--;
+    habits[index].total_done--;
+
+    // fix best streak if needed
+    if (habits[index].streak < habits[index].best_streak) {
+        // best streak stays, only current streak goes down
+    }
+
+    printf("Undone! '%s' marked as not done.\n", habits[index].name);
+    save_habits();
+}
+
+///------------------
+// Resets "done today" - and new day starts option 4
 void reset_today() {
     printf("Start a new day? (1 = yes, 0 = no): ");
     int confirm;
@@ -171,21 +193,21 @@ void reset_today() {
         printf("Cancelled.\n");
         return;
     }
-
+// skip the day without mark done. streak is reset to 0. 
     for (int i = 0; i < habit_count; i++) {
-        if (habits[i].done_today == 0 && habits[i].streak > 0) {
+        if (habits[i].done_today == 0 && habits[i].streak > 0) {// if today is not markdone and streak>0, streak reset
             printf("Streak for '%s' reset! Was %d days.\n",
                    habits[i].name, habits[i].streak);
-            habits[i].streak = 0;
+            habits[i].streak = 0; //streak resert
         }
-        habits[i].done_today = 0;
+        habits[i].done_today = 0;// new day means; done today=0 for every element
     }
 
     save_habits();
     printf("New day started! Good luck!\n");
 }
 
-// Delete a habit
+// Delete a habit option
 void delete_habit() {
     if (habit_count == 0) {
         printf("No habits to delete!\n");
@@ -214,16 +236,17 @@ void delete_habit() {
     }
 
     for (int i = index; i < habit_count - 1; i++) {
-        habits[i] = habits[i + 1];
-    }
+        habits[i] = habits[i + 1]; // if to remove habit 1, then after deletion habit 1 will have value of habit 2. habit 2= habit 3. and last habit to be delted. 
+    }                          
 
-    habit_count--;
+    habit_count--;            
     printf("Habit deleted!\n");
     save_habits();
-}
+}                              
+
 
 // Show ASCII calendar for current month
-void show_calendar() {
+/*void show_calendar() {
     time_t now = time(NULL);
     struct tm *today = localtime(&now);
 
@@ -279,7 +302,8 @@ void show_calendar() {
 
     printf("\n================================\n");
     printf("Today: %s %d, %d\n", months[current_month], current_day, current_year);
-}
+}*/
+
 
 // Main menu
 void show_menu() {
@@ -290,16 +314,18 @@ void show_menu() {
     printf("1. Show habits\n");
     printf("2. Add habit\n");
     printf("3. Mark as done\n");
-    printf("4. Start new day\n");
-    printf("5. Delete habit\n");
-    printf("6. Show calendar\n");
+    printf("4. Undo mark done\n");
+    printf("5. Start new day\n");
+    printf("6. Delete habit\n");
+    
+    // printf("6. Show calendar\n");
     printf("0. Exit\n");
     printf("================================\n");
     printf("Choose: ");
 }
 
 // =====================
-// MAIN FUNCTION
+
 // =====================
 int main() {
     printf("Hello! This is your Habit Tracker!\n");
@@ -319,11 +345,13 @@ int main() {
         } else if (choice == 3) {
             mark_done();
         } else if (choice == 4) {
+            unmark_done();
+        }else if (choice == 5) {
             reset_today();
-        } else if (choice == 5) {
-            delete_habit();
         } else if (choice == 6) {
-            show_calendar();
+            delete_habit();
+        // } else if (choice == 6) {
+        //     show_calendar();
         } else if (choice == 0) {
             printf("Bye! Don't forget your habits!\n");
         } else {
